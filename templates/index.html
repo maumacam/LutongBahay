@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LutongBahay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2D6A4F;
+    --green-light: #40916C;
+    --green-bg: #D8F3DC;
+    --green-pale: #F0FAF2;
+    --text: #1B2D24;
+    --muted: #6B8C7A;
+    --border: #D6E8DC;
+    --white: #ffffff;
+    --card-bg: #FAFFFE;
+    --red: #C0392B;
+    --yellow: #F9C74F;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(45,106,79,0.10);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #F4F9F5;
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .view { display: none; min-height: 100vh; padding-bottom: 80px; }
+  .view.active { display: block; }
+
+  .header {
+    background: var(--white);
+    padding: 16px 18px 12px;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(45,106,79,0.06);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .logo { display: flex; flex-direction: column; }
+  .logo-name {
+    font-size: 22px; font-weight: 900; color: var(--green);
+    letter-spacing: -0.5px; line-height: 1;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .cart-btn {
+    background: var(--green); border: none; border-radius: 50%;
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .cart-btn svg { width: 22px; height: 22px; fill: white; }
+  .cart-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--yellow); color: var(--text); font-size: 11px; font-weight: 800;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--green-pale); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 8px 12px;
+  }
+  .search-bar svg { width: 16px; height: 16px; fill: var(--muted); flex-shrink: 0; }
+  .search-bar input {
+    border: none; background: transparent; font-family: inherit;
+    font-size: 14px; color: var(--text); width: 100%; outline: none;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .cats {
+    display: flex; gap: 8px; padding: 14px 18px 0;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 20px;
+    border: 1.5px solid var(--border); background: var(--white);
+    font-family: inherit; font-size: 13px; font-weight: 700; color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .cat-btn.active {
+    background: var(--green); border-color: var(--green); color: white;
+  }
+
+  .menu-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; padding: 0 18px;
+  }
+  .food-card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; cursor: pointer;
+    border: 1.5px solid var(--border); transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .food-card:active { transform: scale(0.97); }
+  .food-card img {
+    width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block;
+    background: var(--green-pale);
+  }
+  .food-card-body { padding: 9px 10px 10px; }
+  .food-card-name { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.25; margin-bottom: 4px; }
+  .food-card-price { font-size: 13px; font-weight: 700; color: var(--green-light); }
+
+  .food-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1/1;
+    overflow: hidden;
+    background: var(--green-pale);
+  }
+  .food-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .food-img-placeholder {
+    width: 100%;
+    aspect-ratio: 1/1;
+    background: linear-gradient(135deg, var(--green-bg), var(--green-pale));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .detail-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .back-btn {
+    background: var(--green-pale); border: none; border-radius: 50%;
+    width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .back-btn svg { width: 20px; height: 20px; fill: var(--green); }
+  .detail-header-title { font-size: 17px; font-weight: 800; color: var(--text); }
+  .detail-img { 
+    width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: var(--green-pale); 
+  }
+  .detail-body { padding: 16px 18px; }
+  .detail-name { font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+  .detail-base-price { font-size: 17px; font-weight: 700; color: var(--green-light); margin-bottom: 8px; }
+  .detail-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+
+  .size-label { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+  .size-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .size-option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--white);
+    cursor: pointer; transition: all 0.12s;
+  }
+  .size-option.selected { border-color: var(--green); background: var(--green-pale); }
+  .size-left { display: flex; flex-direction: column; }
+  .size-name { font-size: 15px; font-weight: 800; color: var(--text); }
+  .size-desc { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .size-right { display: flex; align-items: center; gap: 10px; }
+  .size-price { font-size: 15px; font-weight: 800; color: var(--green); }
+  .size-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+  .size-option.selected .size-radio { border-color: var(--green); background: var(--green); }
+  .size-option.selected .size-radio::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: white;
+  }
+
+  .qty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .qty-label { font-size: 15px; font-weight: 800; }
+  .qty-ctrl { display: flex; align-items: center; gap: 14px; }
+  .qty-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border);
+    background: var(--white); font-size: 20px; font-weight: 700; color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; line-height: 1;
+  }
+  .qty-val { font-size: 17px; font-weight: 800; min-width: 20px; text-align: center; }
+
+  .add-btn {
+    width: 100%; padding: 16px; border-radius: var(--radius);
+    background: var(--green); border: none; color: white;
+    font-family: inherit; font-size: 16px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.12s;
+  }
+  .add-btn:active { background: var(--green-light); }
+  .add-btn svg { width: 20px; height: 20px; fill: white; }
+
+  .cart-view-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .cart-view-title { font-size: 19px; font-weight: 900; color: var(--text); }
+  .cart-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 18px; text-align: center;
+  }
+  .cart-empty svg { width: 64px; height: 64px; fill: var(--border); margin-bottom: 14px; }
+  .cart-empty-title { font-size: 17px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .cart-empty-sub { font-size: 13px; color: var(--muted); }
+  .cart-items { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .cart-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--white); border-radius: var(--radius);
+    padding: 12px; border: 1.5px solid var(--border); box-shadow: var(--shadow);
+  }
+  .cart-item-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; background: var(--green-pale); flex-shrink: 0; }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-name { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+  .cart-item-size { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .cart-item-price { font-size: 14px; font-weight: 800; color: var(--green); }
+  .cart-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .remove-btn { background: none; border: none; cursor: pointer; padding: 4px; }
+  .remove-btn svg { width: 18px; height: 18px; fill: var(--red); }
+  .cart-item-qty { display: flex; align-items: center; gap: 8px; }
+  .cart-qty-btn {
+    width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: var(--white); font-size: 15px; font-weight: 700; color: var(--green);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .cart-qty-val { font-size: 14px; font-weight: 800; min-width: 16px; text-align: center; }
+
+  .order-summary {
+    margin: 0 18px 14px; background: var(--white);
+    border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 14px;
+  }
+  .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+  .summary-row:last-child { margin-bottom: 0; }
+  .summary-label { color: var(--muted); font-weight: 600; }
+  .summary-val { font-weight: 700; }
+  .summary-divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  .summary-total { font-size: 16px; font-weight: 900; }
+  .summary-total-val { color: var(--green); font-size: 16px; font-weight: 900; }
+
+  .form-section {
+    margin: 0 18px 14px; background: var(--white);
+    border-radius: var(--radius); border: 1.5px solid var(--border); padding: 14px;
+  }
+  .form-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+  .form-group { margin-bottom: 12px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    width: 100%; padding: 11px 13px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: inherit; font-size: 14px; color: var(--text);
+    background: var(--green-pale); outline: none;
+    transition: border-color 0.12s;
+  }
+  .form-input:focus { border-color: var(--green); background: white; }
+  .form-input::placeholder { color: var(--muted); }
+  textarea.form-input { resize: none; height: 70px; }
+
+  .place-btn {
+    width: calc(100% - 36px); margin: 0 18px 20px; padding: 16px;
+    border-radius: var(--radius); background: var(--green); border: none;
+    color: white; font-family: inherit; font-size: 16px; font-weight: 800;
+    cursor: pointer; display: block; transition: background 0.12s;
+  }
+  .place-btn:active { background: var(--green-light); }
+  .place-btn:disabled {
+    background: var(--muted);
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+  .payment-note {
+    text-align: center; font-size: 12px; color: var(--muted); margin-top: -10px; margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .success-view {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh;
+    padding: 40px 24px; text-align: center;
+  }
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--green-bg); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .success-icon svg { width: 44px; height: 44px; fill: var(--green); }
+  .success-title { font-size: 24px; font-weight: 900; color: var(--text); margin-bottom: 8px; }
+  .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 30px; }
+  .success-btn {
+    width: 100%; padding: 16px; border-radius: var(--radius);
+    background: var(--green); border: none; color: white;
+    font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--white); border-top: 1.5px solid var(--border);
+    display: flex; z-index: 200;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.07);
+  }
+  .nav-btn {
+    flex: 1; padding: 10px 0 12px; border: none; background: transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-btn svg { width: 22px; height: 22px; fill: var(--muted); }
+  .nav-btn span { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .nav-btn.active svg { fill: var(--green); }
+  .nav-btn.active span { color: var(--green); }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: white;
+    padding: 11px 20px; border-radius: 30px;
+    font-size: 13px; font-weight: 700;
+    opacity: 0; transition: all 0.25s; pointer-events: none;
+    z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .no-results { text-align: center; padding: 40px 18px; color: var(--muted); font-weight: 700; font-size: 14px; }
+
+  .cat-group-header {
+    padding: 18px 18px 8px;
+    font-size: 17px; font-weight: 900; color: var(--text);
+    border-bottom: 2px solid var(--green-bg);
+    margin-bottom: 2px;
+  }
+  .cat-group-header span {
+    display: inline-block; width: 4px; height: 18px; background: var(--green);
+    border-radius: 3px; margin-right: 8px; vertical-align: middle;
+  }
+  .loading {
+    text-align: center;
+    padding: 40px 18px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="view active" id="home-view">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-name">LutongBahay</div>
+        <div class="logo-sub">Home-cooked kakanin &amp; more</div>
+      </div>
+      <button class="cart-btn" onclick="showView('cart-view')">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zm1 5a1 1 0 010-2 1 1 0 010 2zm10 0a1 1 0 010-2 1 1 0 010 2zM7.5 8h9l-1.5 9h-6L7.5 8z"/></svg>
+        <div class="cart-badge" id="cart-badge">0</div>
+      </button>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search dishes..." oninput="filterMenu(this.value)">
+    </div>
+  </div>
+
+  <div class="cats" id="cats-row">
+    <button class="cat-btn active" onclick="filterCat('all', this)">All</button>
+    <button class="cat-btn" onclick="filterCat('kakanin', this)">Kakanin</button>
+    <button class="cat-btn" onclick="filterCat('pasta', this)">Pasta &amp; Pansit</button>
+    <button class="cat-btn" onclick="filterCat('fried', this)">Fried Foods</button>
+    <button class="cat-btn" onclick="filterCat('combo', this)">Combos</button>
+  </div>
+
+  <div id="menu-content"><div class="loading">Loading menu...</div></div>
+</div>
+
+<div class="view" id="detail-view">
+  <div class="detail-header">
+    <button class="back-btn" onclick="showView('home-view')">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="detail-header-title" id="detail-header-title">Food Details</div>
+  </div>
+  <div id="detail-body"></div>
+</div>
+
+<div class="view" id="cart-view">
+  <div class="cart-view-header">
+    <button class="back-btn" onclick="showView('home-view')">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="cart-view-title">Your Cart</div>
+  </div>
+  <div id="cart-body"></div>
+</div>
+
+<div class="view" id="success-view">
+  <div class="success-view">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="success-title">Order Placed! 🎉</div>
+    <div class="success-sub" id="order-confirmation">Thank you for your order!<br>Our team will contact you to confirm<br>your delivery details.</div>
+    <button class="success-btn" onclick="resetAndHome()">Back to Menu</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showView('home-view')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-btn" id="nav-cart" onclick="showView('cart-view')">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zm0 5a1 1 0 110-2 1 1 0 010 2zm12 0a1 1 0 110-2 1 1 0 010 2z"/></svg>
+    <span>Cart</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA WITH IMAGE PATHS
+// ═══════════════════════════════════════════
+const MENU = [
+  // ── KAKANIN ──
+  { id:1, name:'Puto Cheese', cat:'kakanin', emoji:'🍮', image:'/static/images/putocheese.jpg',
+    desc:'Soft and fluffy steamed rice cake topped with melted cheese. A classic Filipino merienda.',
+    sizes:[
+      {label:'XSmall', desc:'30 pcs', price:220},
+      {label:'Small',  desc:'45 pcs', price:315},
+      {label:'Medium', desc:'60 pcs', price:410},
+      {label:'Large',  desc:'105 pcs', price:690},
+    ]},
+  { id:2, name:'Puto Pizza', cat:'kakanin', emoji:'🍕', image:'/static/images/puto pizza.jpg',
+    desc:'A fun twist on puto — topped with pizza sauce, cheese, and savory toppings.',
+    sizes:[
+      {label:'XSmall', desc:'30 pcs', price:280},
+      {label:'Small',  desc:'45 pcs', price:390},
+      {label:'Medium', desc:'60 pcs', price:515},
+      {label:'Large',  desc:'105 pcs', price:835},
+    ]},
+  { id:3, name:'Puto Flan', cat:'kakanin', emoji:'🍮', image:'/static/images/puto flan.jpg',
+    desc:'Creamy leche flan sitting on top of soft puto. A sweet combination you will love.',
+    sizes:[
+      {label:'XSmall', desc:'30 pcs', price:305},
+      {label:'Small',  desc:'45 pcs', price:425},
+      {label:'Medium', desc:'60 pcs', price:565},
+      {label:'Large',  desc:'105 pcs', price:835},
+    ]},
+  { id:4, name:'Kutsinta', cat:'kakanin', emoji:'🟤', image:'/static/images/kutsinta.jpg',
+    desc:'Chewy and sticky brown rice cake served with freshly grated coconut.',
+    sizes:[
+      {label:'XSmall', desc:'36 pcs', price:200},
+      {label:'Small',  desc:'55 pcs', price:295},
+      {label:'Medium', desc:'75 pcs', price:390},
+      {label:'Large',  desc:'108 pcs', price:550},
+    ]},
+  { id:7, name:'Cheese Buchi', cat:'kakanin', emoji:'🧀', image:'/static/images/buchi.jpg',
+    desc:'Deep-fried glutinous rice balls filled with cheese and coated in sesame seeds.',
+    sizes:[
+      {label:'XSmall', desc:'32 pcs', price:280},
+      {label:'Small',  desc:'50 pcs', price:420},
+      {label:'Medium', desc:'70 pcs', price:570},
+      {label:'Large',  desc:'105 pcs', price:840},
+    ]},
+  { id:8, name:'Ube Buchi', cat:'kakanin', emoji:'🟣', image:'/static/images/ube buchi.jpg',
+    desc:'Glutinous rice balls filled with sweet ube jam, fried golden and sesame-crusted.',
+    sizes:[
+      {label:'XSmall', desc:'32 pcs', price:310},
+      {label:'Small',  desc:'50 pcs', price:465},
+      {label:'Medium', desc:'70 pcs', price:635},
+      {label:'Large',  desc:'105 pcs', price:935},
+    ]},
+  { id:10, name:'Classic Sinukmani', cat:'kakanin', emoji:'🍚', image:'/static/images/classic sinukmani.jpg',
+    desc:'Sweet sticky rice cooked in coconut milk with latik topping.',
+    sizes:[
+      {label:'XSmall', desc:'', price:210},
+      {label:'Small',  desc:'', price:265},
+      {label:'Medium', desc:'', price:360},
+      {label:'Large',  desc:'', price:520},
+    ]},
+  { id:12, name:'Maja Blanca', cat:'kakanin', emoji:'🤍', image:'/static/images/maja blanca.jpg',
+    desc:'Silky coconut pudding with corn kernels, topped with toasted coconut latik.',
+    sizes:[
+      {label:'Small',  desc:'', price:335},
+      {label:'Medium', desc:'', price:550},
+      {label:'Large',  desc:'', price:800},
+    ]},
+
+  // ── PASTA / PANSIT ──
+  { id:20, name:'Lasagna', cat:'pasta', emoji:'🍝', image:'/static/images/lasagna.jpg',
+    desc:'Classic layered lasagna with hearty meat sauce and creamy béchamel. Served in a 5L pan.',
+    sizes:[
+      {label:'5L Pan', desc:'Good for 15–20 pax', price:1370},
+    ]},
+  { id:21, name:'Spaghetti', cat:'pasta', emoji:'🍝', image:'/static/images/sphagetti.jpg',
+    desc:'Filipino-style sweet spaghetti with savory meat sauce and lots of cheese.',
+    sizes:[
+      {label:'Small',  desc:'', price:465},
+      {label:'Medium', desc:'', price:620},
+      {label:'Large',  desc:'', price:775},
+      {label:'XL',     desc:'', price:1155},
+    ]},
+  { id:22, name:'Baked Mac', cat:'pasta', emoji:'🧀', image:'/static/images/bake mac.jpg',
+    desc:'Creamy baked macaroni topped with golden melted cheese.',
+    sizes:[
+      {label:'Small',  desc:'', price:515},
+      {label:'Medium', desc:'', price:685},
+      {label:'Large',  desc:'', price:855},
+      {label:'XL',     desc:'', price:1215},
+    ]},
+  { id:23, name:'Ham Carbonara', cat:'pasta', emoji:'🍳', image:'/static/images/ham carbonara.jpg',
+    desc:'Creamy white sauce pasta loaded with ham bits.',
+    sizes:[
+      {label:'Small',  desc:'', price:470},
+      {label:'Medium', desc:'', price:635},
+      {label:'Large',  desc:'', price:820},
+      {label:'XL',     desc:'', price:1215},
+    ]},
+  { id:24, name:'Tuna Carbonara', cat:'pasta', emoji:'🐟', image:'/static/images/tuna carbonara.jpg',
+    desc:'Creamy carbonara made with flaky tuna in white sauce.',
+    sizes:[
+      {label:'Small',  desc:'', price:495},
+      {label:'Medium', desc:'', price:640},
+      {label:'Large',  desc:'', price:835},
+      {label:'XL',     desc:'', price:1225},
+    ]},
+  { id:25, name:'Pansit Guisado', cat:'pasta', emoji:'🍜', image:'/static/images/pansit guisado.jpg',
+    desc:'Stir-fried egg noodles with vegetables, meat, and savory seasoning.',
+    sizes:[
+      {label:'Small',  desc:'', price:515},
+      {label:'Medium', desc:'', price:730},
+      {label:'Large',  desc:'', price:1020},
+      {label:'XL',     desc:'', price:1340},
+    ]},
+  { id:26, name:'Pansit Bihon Guisado', cat:'pasta', emoji:'🍜', image:'/static/images/pansit guisado.jpg',
+    desc:'Classic Filipino bihon with sotanghon noodles, veggies, and tender pork.',
+    sizes:[
+      {label:'Small',  desc:'', price:455},
+      {label:'Medium', desc:'', price:655},
+      {label:'Large',  desc:'', price:885},
+      {label:'XL',     desc:'', price:1230},
+    ]},
+  { id:27, name:'Bihon Guisado', cat:'pasta', emoji:'🍜', image:'/static/images/bihon guisado.jpg',
+    desc:'Light and flavorful stir-fried rice noodles with shrimp and vegetables.',
+    sizes:[
+      {label:'Small',  desc:'', price:455},
+      {label:'Medium', desc:'', price:655},
+      {label:'Large',  desc:'', price:885},
+      {label:'XL',     desc:'', price:1230},
+    ]},
+  { id:28, name:'Palabok', cat:'pasta', emoji:'🦐', image:'/static/images/palabok.jpg',
+    desc:'Rice noodles with savory shrimp sauce topped with tinapa, chicharron, and eggs.',
+    sizes:[
+      {label:'Small',  desc:'', price:470},
+      {label:'Medium', desc:'', price:690},
+      {label:'Large',  desc:'', price:935},
+      {label:'XL',     desc:'', price:1245},
+    ]},
+
+  // ── FRIED FOODS ──
+  { id:30, name:'Ham & Cheese Empanada', cat:'fried', emoji:'🥟', image:'/static/images/empanada.jpg',
+    desc:'Golden crispy empanada filled with savory ham and melted cheese.',
+    sizes:[
+      {label:'XSmall', desc:'20 pcs', price:375},
+      {label:'Small',  desc:'30 pcs', price:545},
+      {label:'Medium', desc:'40 pcs', price:715},
+      {label:'Large',  desc:'50 pcs', price:890},
+    ]},
+  { id:31, name:'Chicken Pie', cat:'fried', emoji:'🥧', image:'/static/images/chicken pie.jpg',
+    desc:'Flaky pastry filled with creamy chicken filling. Crowd favorite!',
+    sizes:[
+      {label:'XSmall', desc:'20 pcs', price:290},
+      {label:'Small',  desc:'30 pcs', price:420},
+      {label:'Medium', desc:'40 pcs', price:550},
+      {label:'Large',  desc:'50 pcs', price:685},
+    ]},
+  { id:32, name:'Fried Chicken', cat:'fried', emoji:'🍗', image:'/static/images/fried chicken.jpg',
+    desc:'Crispy golden fried chicken. Priced per piece — order as many as you need!',
+    sizes:[
+      {label:'Per Piece', desc:'1 pc', price:40},
+    ]},
+  { id:33, name:'Lumpiang Shanghai', cat:'fried', emoji:'🥢', image:'/static/images/lumpia.jpg',
+    desc:'Crispy mini spring rolls filled with seasoned pork and vegetables.',
+    sizes:[
+      {label:'Small',  desc:'30 pcs', price:280},
+      {label:'Medium', desc:'50 pcs', price:435},
+      {label:'Large',  desc:'75 pcs', price:635},
+      {label:'XL',     desc:'100 pcs', price:835},
+    ]},
+
+  // ── COMBOS ──
+  { id:40, name:'6-in-1 Combo', cat:'combo', emoji:'🎁', image:'/static/images/6-in-1 combo.jpg',
+    desc:'Special combo available during Valentines, Nov 1, Christmas & New Year. Includes: Puto Cheese, Puto Pizza, Puto Flan, Kutsinta, Sapin-Sapin, Cheese Buchi.',
+    sizes:[
+      {label:'Special', desc:'Limited Availability', price:455},
+    ]},
+  { id:41, name:'4-in-1 Combo A', cat:'combo', emoji:'🧁', image:'/static/images/combo a.jpg',
+    desc:'Puto Cheese + Kutsinta + Sapin-Sapin + Cheese Buchi.',
+    sizes:[
+      {label:'Medium', desc:'65 pcs', price:445},
+      {label:'Large',  desc:'130 pcs', price:850},
+    ]},
+  { id:42, name:'4-in-1 Combo B', cat:'combo', emoji:'🧁', image:'/static/images/combo b.jpg',
+    desc:'Puto Cheese + Kutsinta + Sapin-Sapin + Milky Palitaw.',
+    sizes:[
+      {label:'Medium', desc:'65 pcs', price:445},
+      {label:'Large',  desc:'130 pcs', price:850},
+    ]},
+  { id:43, name:'4-in-1 Combo C', cat:'combo', emoji:'🧁', image:'/static/images/combo c.jpg',
+    desc:'Puto Cheese + Sapin-Sapin + Cheese Buchi + Milky Palitaw.',
+    sizes:[
+      {label:'Medium', desc:'65 pcs', price:485},
+      {label:'Large',  desc:'130 pcs', price:925},
+    ]},
+  { id:44, name:'4-in-1 Combo D', cat:'combo', emoji:'🧁', image:'/static/images/combo d.jpg',
+    desc:'Puto Cheese + Kutsinta + Cheese Buchi + Milky Palitaw.',
+    sizes:[
+      {label:'Medium', desc:'65 pcs', price:460},
+      {label:'Large',  desc:'130 pcs', price:880},
+    ]},
+];
+
+const CAT_LABELS = {
+  kakanin: 'Kakanin',
+  pasta:   'Pasta & Pansit',
+  fried:   'Fried Foods',
+  combo:   'Combo Kakanin',
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let cart = [];
+let currentCat = 'all';
+let currentSearch = '';
+let selectedItem = null;
+let selectedSizeIdx = 0;
+let selectedQty = 1;
+
+// ═══════════════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (id === 'home-view') document.getElementById('nav-home').classList.add('active');
+  if (id === 'cart-view') { document.getElementById('nav-cart').classList.add('active'); renderCart(); }
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════
+// MENU RENDER
+// ═══════════════════════════════════════════
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function filterMenu(q) {
+  currentSearch = q.toLowerCase();
+  renderMenu();
+}
+
+function renderMenu() {
+  const container = document.getElementById('menu-content');
+  let items = MENU;
+  if (currentCat !== 'all') items = items.filter(i => i.cat === currentCat);
+  if (currentSearch) items = items.filter(i => i.name.toLowerCase().includes(currentSearch));
+
+  if (!items.length) {
+    container.innerHTML = '<div class="no-results">No dishes found 😔</div>';
+    return;
+  }
+
+  const groups = {};
+  items.forEach(i => {
+    if (!groups[i.cat]) groups[i.cat] = [];
+    groups[i.cat].push(i);
+  });
+
+  let html = '';
+  Object.keys(groups).forEach(cat => {
+    if (currentCat === 'all') {
+      html += `<div class="cat-group-header"><span></span>${CAT_LABELS[cat]}</div>`;
+    }
+    html += '<div class="menu-grid">';
+    groups[cat].forEach(item => {
+      const basePrice = item.sizes[0].price;
+      const imageHtml = item.image ? 
+        `<img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'food-img-placeholder\\'>${item.emoji}</div>'">` :
+        `<div class="food-img-placeholder">${item.emoji}</div>`;
+      
+      html += `
+        <div class="food-card" onclick="openDetail(${item.id})">
+          <div class="food-img-wrap">
+            ${imageHtml}
+          </div>
+          <div class="food-card-body">
+            <div class="food-card-name">${item.name}</div>
+            <div class="food-card-price">₱${basePrice.toLocaleString()}</div>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// DETAIL
+// ═══════════════════════════════════════════
+function openDetail(id) {
+  selectedItem = MENU.find(i => i.id === id);
+  selectedSizeIdx = 0;
+  selectedQty = 1;
+  document.getElementById('detail-header-title').textContent = selectedItem.name;
+  renderDetail();
+  showView('detail-view');
+}
+
+function renderDetail() {
+  const item = selectedItem;
+  const size = item.sizes[selectedSizeIdx];
+
+  let sizesHtml = item.sizes.map((s, idx) => `
+    <div class="size-option ${idx === selectedSizeIdx ? 'selected' : ''}" onclick="selectSize(${idx})">
+      <div class="size-left">
+        <div class="size-name">${s.label}</div>
+        ${s.desc ? `<div class="size-desc">${s.desc}</div>` : ''}
+      </div>
+      <div class="size-right">
+        <div class="size-price">₱${s.price.toLocaleString()}</div>
+        <div class="size-radio"></div>
+      </div>
+    </div>`).join('');
+
+  const total = size.price * selectedQty;
+
+  const imageHtml = item.image ? 
+    `<img src="${item.image}" alt="${item.name}" class="detail-img" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'food-img-placeholder\\' style=\\'aspect-ratio:4/3;font-size:72px;width:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#D8F3DC,#F0FAF2)\\'>${item.emoji}</div>'">` :
+    `<div class="food-img-placeholder" style="aspect-ratio:4/3;font-size:72px;width:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#D8F3DC,#F0FAF2)">${item.emoji}</div>`;
+
+  document.getElementById('detail-body').innerHTML = `
+    ${imageHtml}
+    <div class="detail-body">
+      <div class="detail-name">${item.name}</div>
+      <div class="detail-base-price">Starts at ₱${item.sizes[0].price.toLocaleString()}</div>
+      <div class="detail-desc">${item.desc}</div>
+
+      <div class="size-label">Select Size</div>
+      <div class="size-options">${sizesHtml}</div>
+
+      <div class="qty-row">
+        <div class="qty-label">Quantity</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-val" id="qty-val">${selectedQty}</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <button class="add-btn" onclick="addToCart()">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zm1 5a1 1 0 010-2 1 1 0 010 2zm10 0a1 1 0 010-2 1 1 0 010 2zM7.5 8h9l-1.5 9h-6L7.5 8z"/></svg>
+        Add to Cart — ₱${total.toLocaleString()}
+      </button>
+    </div>`;
+}
+
+function selectSize(idx) {
+  selectedSizeIdx = idx;
+  renderDetail();
+}
+
+function changeQty(delta) {
+  selectedQty = Math.max(1, selectedQty + delta);
+  renderDetail();
+}
+
+// ═══════════════════════════════════════════
+// CART LOGIC
+// ═══════════════════════════════════════════
+function addToCart() {
+  const item = selectedItem;
+  const size = item.sizes[selectedSizeIdx];
+  const key = `${item.id}-${selectedSizeIdx}`;
+
+  const existing = cart.find(c => c.key === key);
+  if (existing) {
+    existing.qty += selectedQty;
+  } else {
+    cart.push({
+      key, id: item.id, name: item.name, emoji: item.emoji, image: item.image,
+      sizeLabel: size.label, sizeDesc: size.desc, price: size.price,
+      qty: selectedQty,
+    });
+  }
+  updateBadge();
+  showToast(`${item.name} added to cart!`);
+  showView('home-view');
+}
+
+function updateBadge() {
+  const badge = document.getElementById('cart-badge');
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  badge.textContent = total;
+  badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+function renderCart() {
+  const body = document.getElementById('cart-body');
+  if (!cart.length) {
+    body.innerHTML = `
+      <div class="cart-empty">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zm1 5a1 1 0 010-2 1 1 0 010 2zm10 0a1 1 0 010-2 1 1 0 010 2zM7.5 8h9l-1.5 9h-6L7.5 8z"/></svg>
+        <div class="cart-empty-title">Your cart is empty</div>
+        <div class="cart-empty-sub">Add some delicious kakanin to get started!</div>
+      </div>`;
+    return;
+  }
+
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+
+  let itemsHtml = cart.map((c, idx) => `
+    <div class="cart-item">
+      ${c.image ? 
+        `<img src="${c.image}" alt="${c.name}" class="cart-item-img" onerror="this.style.display='none'">` :
+        `<div class="food-img-placeholder" style="width:60px;height:60px;border-radius:10px;font-size:28px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#D8F3DC,#F0FAF2);flex-shrink:0">${c.emoji}</div>`
+      }
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-size">${c.sizeLabel}${c.sizeDesc ? ' · ' + c.sizeDesc : ''}</div>
+        <div class="cart-item-price">₱${(c.price * c.qty).toLocaleString()}</div>
+      </div>
+      <div class="cart-item-right">
+        <button class="remove-btn" onclick="removeItem(${idx})">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+        </button>
+        <div class="cart-item-qty">
+          <button class="cart-qty-btn" onclick="cartChangeQty(${idx}, -1)">−</button>
+          <div class="cart-qty-val">${c.qty}</div>
+          <button class="cart-qty-btn" onclick="cartChangeQty(${idx}, 1)">+</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  body.innerHTML = `
+    <div class="cart-items">${itemsHtml}</div>
+
+    <div class="order-summary">
+      <div class="summary-row">
+        <span class="summary-label">Subtotal</span>
+        <span class="summary-val">₱${subtotal.toLocaleString()}</span>
+      </div>
+      <hr class="summary-divider">
+      <div class="summary-row">
+        <span class="summary-total">Total</span>
+        <span class="summary-total-val">₱${subtotal.toLocaleString()}</span>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-title">📦 Delivery Information</div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="f-name" type="text" placeholder="e.g. Maria Santos">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contact Number</label>
+        <input class="form-input" id="f-contact" type="tel" placeholder="e.g. 09XX XXX XXXX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Address</label>
+        <input class="form-input" id="f-address" type="text" placeholder="Street, Barangay, City">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / Special Requests (Optional)</label>
+        <textarea class="form-input" id="f-notes" placeholder="e.g. Please call upon arrival"></textarea>
+      </div>
+    </div>
+
+    <button class="place-btn" id="place-order-btn" onclick="placeOrder()">Place Order</button>
+    <div class="payment-note">💵 Payment: Cash on Delivery / Meet-Up</div>
+  `;
+}
+
+function removeItem(idx) {
+  cart.splice(idx, 1);
+  updateBadge();
+  renderCart();
+}
+
+function cartChangeQty(idx, delta) {
+  cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+  updateBadge();
+  renderCart();
+}
+
+// ═══════════════════════════════════════════
+// PLACE ORDER (SEND TO BACKEND)
+// ═══════════════════════════════════════════
+async function placeOrder() {
+  const name    = document.getElementById('f-name').value.trim();
+  const contact = document.getElementById('f-contact').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+  const notes   = document.getElementById('f-notes').value.trim();
+
+  if (!name || !contact || !address) {
+    showToast('Please fill in your name, contact, and address');
+    return;
+  }
+
+  const btn = document.getElementById('place-order-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  const orderData = {
+    customer_name: name,
+    contact: contact,
+    address: address,
+    notes: notes,
+    items: cart.map(c => ({
+      name: c.name,
+      size: c.sizeLabel,
+      price: c.price,
+      quantity: c.qty,
+      subtotal: c.price * c.qty
+    })),
+    total: cart.reduce((s, c) => s + c.price * c.qty, 0)
+  };
+
+  try {
+    const response = await fetch('/api/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData)
+    });
+
+    if (!response.ok) throw new Error('Failed to place order');
+    
+    const result = await response.json();
+
+    cart = [];
+    updateBadge();
+    document.getElementById('order-confirmation').innerHTML = `
+      Thank you for your order!<br>
+      <strong>Order #${result.order_id}</strong><br>
+      We will contact you at ${contact} to confirm delivery.
+    `;
+    showView('success-view');
+    showToast('Order placed successfully! 🎉');
+  } catch (err) {
+    console.error('Error placing order:', err);
+    showToast('Failed to place order. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Place Order';
+  }
+}
+
+function resetAndHome() {
+  showView('home-view');
+  renderMenu();
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderMenu();
+</script>
+</body>
+</html>
